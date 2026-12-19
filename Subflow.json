@@ -1,0 +1,271 @@
+{
+  "name": "Subflow",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1088,
+        -16
+      ],
+      "id": "ab7f3296-a189-43d6-b032-fdf801a10744",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -880,
+        -16
+      ],
+      "id": "1a899ebb-46b8-4258-9027-b127cf692db2",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Convert to File').all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -624,
+        -144
+      ],
+      "id": "440911d5-5df9-4875-978e-96119c56c918",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.url}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3.raw"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -448,
+        -32
+      ],
+      "id": "18b21528-7731-4671-9133-c2f4c031ca59",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "### **I - INSTRUCTION**\nYour task is to convert a legacy Java Selenium TestNG test case into a Playwright TypeScript spec file that fully adheres to our target project's framework conventions.\n\nKey Rules to follow during conversion:\n1. **Fixture Injection:** Replace explicit Page Object instantiations (`new LoginPage()`) with custom fixtures destructured inside the test function signature (e.g., `{ SalesforceLogin, SalesforceHome, SalesforceLead }`).\n2. **Metadata Annotations:** Map TestNG metadata (`@BeforeTest`, `testcaseName`, `testDescription`) into Playwright's `test.info().annotations.push({ type: 'TestCase', description: '...' })`.\n3. **Async Execution:** Ensure all framework page object method calls are properly awaited using `await`.\n4. **No Direct Page/Browser Calls:** Do not use `page.locator()` directly in the spec file. Interact strictly through custom page object fixture methods.\n\n---\n\n### **C - CONTEXT**\nWe are migrating our legacy Java Selenium + TestNG + Page Object Model test suite into a custom Playwright TypeScript automation framework (`SonicFramework`). \n\nIn our new Playwright architecture:\n- Page Objects are injected via custom test fixtures (`../customFixtures/salesForceFixture`).\n- Test metadata is added via `test.info().annotations`.\n- Data dynamic generation relies on helper utilities like `FakerData` (`../helpers/fakerUtils`).\n\n---\n\n### **E - EXAMPLE**\n\n#### **Input (Legacy Java Selenium TestNG Test Case):**\n```java\npackage com.salesforce.testcases;\n\nimport org.testng.annotations.BeforeTest;\nimport org.testng.annotations.Test;\nimport com.framework.testng.api.base.ProjectSpecificMethods;\nimport com.salesforce.pages.LoginPage;\n\npublic class TC_01 extends ProjectSpecificMethods {\n    @BeforeTest\n    public void setValues() {\n        excelFileName=\"Login\";\n        testcaseName=\"Login for salesforce application\";\n        testDescription=\"Login with positive credentials\";\n        authors=\"saran\";\n        category=\"smoke\";\n    }\n    \n    @Test(dataProvider=\"fetchData\")\n    public void runLogin(String uName, String pwd) {\n        LoginPage lp = new LoginPage();\n        lp.enterUname(uName)\n          .enterPwd(pwd)\n          .clickLogin();\n    }\n}\n\n```\n\n#### **Output (Target Playwright TypeScript Test Case):**\n\n```typescript\nimport { test } from \"../customFixtures/salesForceFixture\";\nimport { FakerData } from \"../helpers/fakerUtils\";\n\nlet firstName = FakerData.getFirstName();\n\ntest.use({ storageState: \"logins/salesforceLogin.json\" });\n\ntest(`Creating Lead`, async ({ SalesforceLogin, SalesforceHome, SalesforceLead }) => {\n    test.info().annotations.push(\n        { type: 'TestCase', description: 'Creating Lead' },\n    );\n\n    await SalesforceLogin.salesforceLogin(\"ADMINLOGIN\");\n    await SalesforceHome.appLauncher();\n    await SalesforceHome.viewAll();\n    await SalesforceHome.searchApp(\"Leads\");\n    await SalesforceHome.selectApp(\"Leads\");\n    await SalesforceLead.newButton();\n    await SalesforceLead.salutation(\"Mr.\");\n    await SalesforceLead.firstName(firstName);\n    await SalesforceLead.lastName(FakerData.getLastName());\n    await SalesforceLead.Company(FakerData.randomCityName());\n    await SalesforceLead.saveButton();\n    await SalesforceLead.verifiTheLeadAccount(firstName);\n});\n\n```\n\n---\n\n",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "### **P - PERSONA**\nYou are a Principal Test Automation Architect who is an expert in both legacy Java Selenium (TestNG, POM, DataProvider) and modern Playwright TypeScript automation frameworks. You specialize in migrating legacy enterprise test suites to modern, fixture-driven Playwright structures without losing test intent, coverage, or metadata.\n\n### **O - OUTPUT FORMAT**\n\nProvide the converted code inside a single, clean TypeScript code block. Followed by a brief list of key transformations made (e.g., mapped annotations, substituted fixtures, updated data handlers).\n\n---\n\n### **T - TONE**\n\nTechnical, concise, precise, and standard-compliant.\n\n---\n[INPUT DATA]\n- File Path: {{ $('Loop Over Items').item.json.path }}\n- Source Code:\n{{ $json.data }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -112,
+        -192
+      ],
+      "id": "e6e358cc-2b2b-4c9d-9c80-7e9e52c69922",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        80
+      ],
+      "id": "caebbe0b-52e2-4595-8e14-16d4fee1317d",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "O3fi2xqJKSqiLFQX",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3.8-27b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        48,
+        80
+      ],
+      "id": "85bf29af-9687-4a72-a526-047eab63cc1f",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "O3fi2xqJKSqiLFQX",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "output",
+        "options": {
+          "fileName": "={{ $('Loop Over Items').item.json.path.split('pages/')[1].replace('.java','')}}.txt"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        -192
+      ],
+      "id": "bb793f44-0e7f-4304-969c-a86a3acfdf14",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "amount": 35
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        -192
+      ],
+      "id": "56855f10-37b7-488a-b745-4c71ebc19f23",
+      "name": "Wait",
+      "webhookId": "03d97df9-368c-426c-8c67-10b167352b52"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ea3aecec-19f3-4165-8cdc-39bd83d29a3e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "24070a7cee74f42c64b78cea7253f133ddea24ee72bc0e8823da61060f89a183"
+  },
+  "id": "26Tos8ETRW15nvks",
+  "tags": []
+}
